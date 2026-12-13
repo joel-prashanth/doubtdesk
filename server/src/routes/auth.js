@@ -10,10 +10,14 @@ const router = express.Router();
 router.post("/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password) {
+    if (![name, email, password].every((v) => typeof v === "string" && v.trim())) {
       return res.status(400).json({ message: "name, email and password are required" });
     }
-    if (await User.findOne({ email })) {
+    // checked here because the schema only ever sees the hash
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+    if (await User.findOne({ email: email.trim().toLowerCase() })) {
       return res.status(409).json({ message: "Email already registered" });
     }
     const hash = await bcrypt.hash(password, 10);
@@ -28,7 +32,10 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email }).select("+password");
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "email and password are required" });
+    }
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
     const ok = user && (await bcrypt.compare(password, user.password));
     if (!ok) return res.status(401).json({ message: "Invalid email or password" });
 

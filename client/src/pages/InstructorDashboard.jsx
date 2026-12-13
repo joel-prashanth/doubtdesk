@@ -8,6 +8,23 @@ function DoubtRow({ doubt, onAnswered }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [drafting, setDrafting] = useState(false);
+  const [sources, setSources] = useState(null);
+
+  async function handleDraft() {
+    setError("");
+    setDrafting(true);
+    try {
+      const data = await api(`/doubts/${doubt._id}/draft`, { method: "POST" });
+      setAnswer(data.draft);
+      setSources(data.sources);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDrafting(false);
+    }
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -57,6 +74,11 @@ function DoubtRow({ doubt, onAnswered }) {
             onChange={(e) => setAnswer(e.target.value)}
             className="mt-1 block h-24 w-full resize-y rounded-[3px] border-2 border-ink bg-white p-3 outline-none focus:border-cobalt"
           />
+          {sources && (
+            <p className="mt-2 text-sm text-ink/70">
+              AI draft, based on {sources.length} similar past {sources.length === 1 ? "answer" : "answers"}. Check it before sending.
+            </p>
+          )}
           {error && (
             <p role="alert" className="mt-2 text-sm font-medium text-fail">
               {error}
@@ -67,6 +89,14 @@ function DoubtRow({ doubt, onAnswered }) {
             className="mt-3 rounded-[4px] bg-cobalt px-5 py-2.5 font-semibold text-white active:translate-y-px disabled:opacity-60"
           >
             {busy ? "Sending…" : "Send answer"}
+          </button>
+          <button
+            type="button"
+            onClick={handleDraft}
+            disabled={drafting || busy}
+            className="mt-3 ml-3 rounded-[4px] border-2 border-ink px-4 py-2 font-semibold disabled:opacity-60"
+          >
+            {drafting ? "Drafting…" : "Draft with AI"}
           </button>
         </form>
       )}
@@ -81,9 +111,15 @@ export default function InstructorDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  function showTab(value) {
+    if (value === status) return;
     setLoading(true);
     setError("");
+    setDoubts([]);
+    setStatus(value);
+  }
+
+  useEffect(() => {
     api(`/doubts?status=${status}`)
       .then(setDoubts)
       .catch((err) => setError(err.message))
@@ -94,7 +130,7 @@ export default function InstructorDashboard() {
 
   const tab = (value, label) => (
     <button
-      onClick={() => setStatus(value)}
+      onClick={() => showTab(value)}
       aria-pressed={status === value}
       className={`pb-1 font-semibold ${status === value ? "border-b-2 border-ink" : "text-ink/60"}`}
     >

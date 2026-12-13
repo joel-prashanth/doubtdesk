@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import { runTests } from "../runTests";
+import { runInWorker } from "../runInWorker";
 import HintLadder from "../components/HintLadder";
 
 export default function ProblemPage() {
@@ -13,7 +13,7 @@ export default function ProblemPage() {
   const [submissions, setSubmissions] = useState([]);
 
   async function handleRun() {
-    const result = runTests(code, problem.functionName, problem.testCases);
+    const result = await runInWorker(code, problem.functionName, problem.testCases);
     setReport(result);
     if (result.error) return;
 
@@ -33,11 +33,11 @@ export default function ProblemPage() {
     }
   }
 
-  function loadSubmissions() {
+  const loadSubmissions = useCallback(() => {
     api(`/submissions/mine?problemId=${id}`)
       .then(setSubmissions)
       .catch(() => {});
-  }
+  }, [id]);
 
   useEffect(() => {
     api(`/problems/${id}`)
@@ -50,7 +50,7 @@ export default function ProblemPage() {
 
   useEffect(() => {
     loadSubmissions();
-  }, [id]);
+  }, [loadSubmissions]);
 
   if (error)
     return (

@@ -10,6 +10,7 @@ const doubtSchema = new mongoose.Schema(
     answer: { type: String, trim: true },
     answeredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     answeredAt: { type: Date },
+    aiDraft: { type: String, select: false },
   },
   { timestamps: true }
 );
