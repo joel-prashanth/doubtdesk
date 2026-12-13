@@ -54,11 +54,16 @@ npm run eval:hints    # real model: counts hints that leak code or run long
 
 ## Deploy
 
-`Dockerfile` builds one service that serves both the API and the React app. Set `MONGO_URI`,
-`JWT_SECRET` and `GROQ_API_KEY` on the host.
+Set `MONGO_URI`, `JWT_SECRET` and `GROQ_API_KEY` on the host.
+
+- **Vercel:** `vercel.json` serves the React build as static files and the API as one function.
+  Atlas must allow connections from Vercel (Network Access), since its IP addresses change.
+- **Anywhere with containers:** `Dockerfile` builds one service with both.
+
+Then run `npm run seed` once from your machine with the same `MONGO_URI`.
 
 ## Known limits
 
 - Tests run in the student's browser, so pass counts can be faked. Grading would need a server sandbox.
 - The leak check is pattern-based and will miss a solution written in plain words.
-- The rate limiter is in memory, so it covers one server instance.
+- The rate limiter is in memory, so it covers one server instance. On serverless hosts it is only approximate.
