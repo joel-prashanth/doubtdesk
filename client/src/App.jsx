@@ -1,10 +1,13 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Problems from "./pages/Problems";
-import ProblemPage from "./pages/ProblemPage";
 import InstructorDashboard from "./pages/InstructorDashboard";
+
+// The editor is large, so it loads only when a problem is opened.
+const ProblemPage = lazy(() => import("./pages/ProblemPage"));
 
 function Protected({ children }) {
   const { user } = useAuth();
@@ -31,7 +34,9 @@ export default function App() {
         path="/problems/:id"
         element={
           <Protected>
-            <ProblemPage />
+            <Suspense fallback={<p className="p-8">Loading editor…</p>}>
+              <ProblemPage />
+            </Suspense>
           </Protected>
         }
       />

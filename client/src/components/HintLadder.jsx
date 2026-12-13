@@ -31,7 +31,7 @@ export default function HintLadder({ problemId, code }) {
   }
 
   return (
-    <section className="mt-12">
+    <section>
       <div className="flex items-center gap-4">
         <h2 className="text-lg font-semibold">Hints</h2>
         <div className="flex gap-1.5" aria-label={`${used} of 3 hints used`}>
@@ -77,6 +77,7 @@ export default function HintLadder({ problemId, code }) {
         </button>
       )}
 
+      {used < 3 && <p className="mt-6 text-sm text-ink/60">After all 3 hints you can send your code to an instructor.</p>}
       {used >= 3 && <AskInstructor problemId={problemId} code={code} />}
     </section>
   );

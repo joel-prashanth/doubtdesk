@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import TopBar from "../components/TopBar";
 
 function DoubtRow({ doubt, onAnswered }) {
   const [answer, setAnswer] = useState("");
@@ -139,14 +140,10 @@ export default function InstructorDashboard() {
   );
 
   return (
-    <main className="mx-auto max-w-2xl px-6 pt-16 pb-24">
-      <Link
-        to="/"
-        className="text-sm font-medium text-cobalt underline underline-offset-4"
-      >
-        All problems
-      </Link>
-      <h1 className="mt-6 text-3xl font-bold">Student doubts</h1>
+    <div className="min-h-screen">
+    <TopBar />
+    <main className="mx-auto max-w-3xl px-4 pt-10 pb-24">
+      <h1 className="text-3xl font-bold">Student doubts</h1>
 
       <div className="mt-6 flex gap-6">
         {tab("open", "Open")}
@@ -179,5 +176,6 @@ export default function InstructorDashboard() {
         ))}
       </ul>
     </main>
+    </div>
   );
 }

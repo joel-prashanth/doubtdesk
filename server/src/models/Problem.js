@@ -5,6 +5,8 @@ const problemSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     description: { type: String, required: true },
     difficulty: { type: String, enum: ["easy", "medium", "hard"], default: "easy" },
+    topic: { type: String, default: "", trim: true },
+    order: { type: Number, default: 1000 },
     functionName: { type: String, required: true },
     starterCode: { type: String, required: true },
     testCases: [

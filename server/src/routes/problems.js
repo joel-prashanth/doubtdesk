@@ -1,13 +1,19 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Problem = require("../models/Problem");
+const Submission = require("../models/Submission");
 const { protect, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
 router.get("/", protect, async (req, res) => {
-  const problems = await Problem.find().select("title difficulty createdAt");
-  res.json(problems);
+  const [problems, mine] = await Promise.all([
+    Problem.find().select("title difficulty topic createdAt").sort({ order: 1, createdAt: 1 }).lean(),
+    Submission.find({ user: req.user.id }).select("problem passedCount totalCount").lean(),
+  ]);
+  const attempted = new Set(mine.map((s) => String(s.problem)));
+  const solved = new Set(mine.filter((s) => s.passedCount === s.totalCount).map((s) => String(s.problem)));
+  res.json(problems.map((p) => ({ ...p, attempted: attempted.has(String(p._id)), solved: solved.has(String(p._id)) })));
 });
 
 router.get("/:id", protect, async (req, res) => {

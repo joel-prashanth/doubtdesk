@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthLayout from "../components/AuthLayout";
 import { useAuth } from "../AuthContext";
 
 const inputClass =
@@ -29,7 +30,7 @@ export default function Register() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-6 pt-24">
+    <AuthLayout>
       <h1 className="text-3xl font-bold">Create your account</h1>
       <p className="mt-2 text-ink/70">Solve problems, get hints when you're stuck.</p>
 
@@ -69,6 +70,6 @@ export default function Register() {
           Log in
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

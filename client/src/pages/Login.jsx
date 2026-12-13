@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthLayout from "../components/AuthLayout";
 import { useAuth } from "../AuthContext";
 
 export default function Login() {
@@ -25,7 +26,7 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-6 pt-24">
+    <AuthLayout>
       <h1 className="text-3xl font-bold">Log in</h1>
       <p className="mt-2 text-ink/70">Pick up your problems where you left them.</p>
 
@@ -72,6 +73,6 @@ export default function Login() {
           Create an account
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

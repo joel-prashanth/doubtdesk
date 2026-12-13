@@ -123,3 +123,15 @@ test("bad submission input is a 400, not a crash", async () => {
   const res = await call("/submissions", { token: student, body: { problemId: problem._id, code: "x", passedCount: 5, totalCount: 1 } });
   assert.equal(res.status, 400);
 });
+
+test("problem list shows what this user has attempted and solved", async () => {
+  const body = { problemId: String(problem._id), code: "x", totalCount: 2 };
+  await call("/submissions", { token: student, body: { ...body, passedCount: 1 } });
+  let [first] = (await call("/problems", { token: student })).body;
+  assert.deepStrictEqual([first.attempted, first.solved], [true, false]);
+  await call("/submissions", { token: student, body: { ...body, passedCount: 2 } });
+  [first] = (await call("/problems", { token: student })).body;
+  assert.strictEqual(first.solved, true);
+  const [theirs] = (await call("/problems", { token: instructor })).body;
+  assert.strictEqual(theirs.solved, false);
+});
